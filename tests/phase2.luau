@@ -168,28 +168,16 @@ do
 	copy.currency = 999999
 	check("get hanya salinan", (manager.get(1) :: any).currency, 500)
 
-	check(
-		"update",
-		(manager.update(1, function(d)
-			d.currency += 25
-		end)),
-		true
-	)
-	check(
-		"update tidak valid ditolak",
-		(manager.update(1, function(d)
-			d.currency = -5
-		end)),
-		false
-	)
-	check(
-		"update yield ditolak",
-		(manager.update(1, function(d)
-			d.currency = 1
-			coroutine.yield()
-		end)),
-		false
-	)
+	check("update", (manager.update(1, function(d)
+		d.currency += 25
+	end)), true)
+	check("update tidak valid ditolak", (manager.update(1, function(d)
+		d.currency = -5
+	end)), false)
+	check("update yield ditolak", (manager.update(1, function(d)
+		d.currency = 1
+		coroutine.yield()
+	end)), false)
 	check("data tetap", (manager.get(1) :: any).currency, 525)
 
 	clock += 30
