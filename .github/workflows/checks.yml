@@ -44,4 +44,6 @@ jobs:
           luau-lsp analyze --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src
 
       - name: Unit tests
-        run: luau tests/run.luau
+        run: |
+          luau tests/run.luau
+          luau tests/phase2.luau
