@@ -2,7 +2,9 @@
 -- Membaca dan menulis data pemain lewat UpdateAsync, dengan session lock dan retry.
 -- Aturan utama: jika ragu, jangan menulis.
 
+-- selene: allow(incorrect_standard_library_use)
 local Migrations = require("./Migrations")
+-- selene: allow(incorrect_standard_library_use)
 local PlayerDataSchema = require("./PlayerDataSchema")
 
 export type Dependencies = {

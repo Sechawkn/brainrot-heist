@@ -1,7 +1,9 @@
 --!strict
 -- Data pemain yang sedang aktif di server ini. Hanya satu operasi simpan per pemain pada satu waktu.
 
+-- selene: allow(incorrect_standard_library_use)
 local PlayerDataSchema = require("./PlayerDataSchema")
+-- selene: allow(incorrect_standard_library_use)
 local ProfileStore = require("./ProfileStore")
 
 export type Dependencies = {
