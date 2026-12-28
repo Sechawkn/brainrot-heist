@@ -1,0 +1,47 @@
+name: Static checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          fetch() {
+            curl -sSfL "https://github.com/$1/releases/download/$2" -o "$RUNNER_TEMP/tool.zip"
+            unzip -oq "$RUNNER_TEMP/tool.zip" -d "$RUNNER_TEMP/bin"
+          }
+          fetch rojo-rbx/rojo v7.4.4/rojo-7.4.4-linux-x86_64.zip
+          fetch JohnnyMorganz/StyLua v2.0.0/stylua-linux-x86_64.zip
+          fetch Kampfkarren/selene 0.27.1/selene-0.27.1-linux.zip
+          fetch JohnnyMorganz/luau-lsp 1.70.0/luau-lsp-linux-x86_64.zip
+          fetch luau-lang/luau 0.690/luau-ubuntu.zip
+          chmod +x "$RUNNER_TEMP"/bin/*
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Rojo build
+        run: rojo build default.project.json -o "$RUNNER_TEMP/game.rbxlx"
+
+      - name: Format (StyLua)
+        run: stylua --check src tests
+
+      - name: Lint (Selene)
+        run: selene src
+
+      - name: Type check (luau-lsp)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.0/scripts/globalTypes.d.luau -o globalTypes.d.luau
+          rojo sourcemap default.project.json -o sourcemap.json
+          luau-lsp analyze --definitions=globalTypes.d.luau --sourcemap=sourcemap.json src
+
+      - name: Unit tests
+        run: luau tests/run.luau
